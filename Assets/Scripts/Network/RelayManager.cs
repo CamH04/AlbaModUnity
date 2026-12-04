@@ -13,7 +13,7 @@ public class RelayManager : MonoBehaviour {
         else Destroy(gameObject);
     }
 
-    // Host calls this — returns a join code to share
+    // Host calls this ï¿½ returns a join code to share
     public async Task<string> CreateRelay() {
         try {
             // Max 2 connections (1 host + 1 client)
@@ -21,7 +21,14 @@ public class RelayManager : MonoBehaviour {
 
             string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
 
-            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            var transport = NetworkManager.Singleton != null
+                ? NetworkManager.Singleton.GetComponent<UnityTransport>()
+                : null;
+            if (transport == null) {
+                Debug.LogError("Relay creation failed: no UnityTransport on NetworkManager.");
+                return null;
+            }
+
             transport.SetHostRelayData(
                 allocation.RelayServer.IpV4,
                 (ushort)allocation.RelayServer.Port,
@@ -40,11 +47,18 @@ public class RelayManager : MonoBehaviour {
     }
 
     // Client calls this with the code from host
-    public async Task JoinRelay(string joinCode) {
+    public async Task<bool> JoinRelay(string joinCode) {
         try {
             JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
 
-            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            var transport = NetworkManager.Singleton != null
+                ? NetworkManager.Singleton.GetComponent<UnityTransport>()
+                : null;
+            if (transport == null) {
+                Debug.LogError("Relay join failed: no UnityTransport on NetworkManager.");
+                return false;
+            }
+
             transport.SetClientRelayData(
                 allocation.RelayServer.IpV4,
                 (ushort)allocation.RelayServer.Port,
@@ -55,9 +69,11 @@ public class RelayManager : MonoBehaviour {
             );
 
             Debug.Log($"Joined relay with code: {joinCode}");
+            return true;
         }
         catch (RelayServiceException e) {
             Debug.LogError($"Relay join failed: {e}");
+            return false;
         }
     }
 }

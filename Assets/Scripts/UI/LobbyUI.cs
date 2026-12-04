@@ -56,14 +56,22 @@ public class LobbyUI : MonoBehaviour {
         string name = string.IsNullOrEmpty(lobbyNameInput.text)
             ? "My Lobby" : lobbyNameInput.text;
 
-        NetworkBootstrapper.Instance.StartHost(name);
-        ShowLobby();
+        if (hostButton != null) hostButton.interactable = false;
+        bool started = await NetworkBootstrapper.Instance.StartHost(name);
+        if (hostButton != null) hostButton.interactable = true;
+
+        if (started) ShowLobby();
     }
 
     async void OnJoin() {
-        if (string.IsNullOrEmpty(lobbyIdInput.text)) return;
-        NetworkBootstrapper.Instance.StartClient(lobbyIdInput.text);
-        ShowLobby();
+        string lobbyId = lobbyIdInput.text == null ? "" : lobbyIdInput.text.Trim();
+        if (string.IsNullOrEmpty(lobbyId)) return;
+
+        if (joinButton != null) joinButton.interactable = false;
+        bool started = await NetworkBootstrapper.Instance.StartClient(lobbyId);
+        if (joinButton != null) joinButton.interactable = true;
+
+        if (started) ShowLobby();
     }
 
     async void OnRefresh() {

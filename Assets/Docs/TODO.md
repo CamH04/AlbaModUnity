@@ -1,15 +1,25 @@
 # Link To Bugs Trello Board: https://trello.com/b/vTTwVn4M
 
+add vinrax to sketfab credits
+
 # Changes To Do
 + Make respawn 5 seconds
-+ Overhall netcode before playtest
 
 # To Add
-+ cooldown indicator (for stim, grapple abilities and shain lash)
-+ Make killfeed look and appear like terminal text 
-+ Make some songs exclusive to lighthouse
++ Add box in main menu to make username
++ leave and join lobby text
++ add countdown when starting lobby (voice line of control)
++ add starting noise (pickup.mp3) and respawn noise (TBD)
++ Settings
++ Chat
++ cooldown indicator (for stim, grapple abilities and chain lash)
+
++ Make killfeed look and appear like terminal text
 + Add dmg taken, dmg dealt, deaths to stats
-+ Gib on death with nighengale death particles
+
++ Gib on death with nighengale death particles?
++ wall kick?
++ Rail grinding????
 
 
 + Home Base
@@ -39,9 +49,6 @@
 + + Miner (unnamed)
 
 
-+ Rail grinding????
-+ Settings
-+ Chat
 =============Then Playtest=============
 + Weapon inspects
 + Achivments

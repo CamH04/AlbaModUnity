@@ -5,7 +5,9 @@ using Unity.Services.Core;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using UnityEngine;
+#if UNITY_EDITOR
 using ParrelSync;
+#endif
 
 public class LobbyManager : MonoBehaviour {
     public static LobbyManager Instance;
@@ -13,10 +15,14 @@ public class LobbyManager : MonoBehaviour {
     private Lobby _currentLobby;
     private float _heartbeatTimer;
     private float _pollTimer;
+    private bool _heartbeatInFlight;
+    private bool _pollInFlight;
+    private Task _initTask;
     private const float HeartbeatInterval = 15f;
     private const float PollInterval = 1.5f;
 
     public Lobby CurrentLobby => _currentLobby;
+    public bool IsInitialized { get; private set; }
     public bool IsHost => _currentLobby != null &&
                                   _currentLobby.HostId == AuthenticationService.Instance.PlayerId;
 
@@ -25,29 +31,50 @@ public class LobbyManager : MonoBehaviour {
         else Destroy(gameObject);
     }
 
-    // Call once at startup
+    // Safe to call more than once; callers can await it before using the lobby service.
+    public Task Init() {
+        if (_initTask == null || _initTask.IsFaulted)
+            _initTask = InitInternal();
+        return _initTask;
+    }
 
-    public async Task Init() {
+    async Task InitInternal() {
         await UnityServices.InitializeAsync();
 
         string profile = "Host";
-
-        if (!AuthenticationService.Instance.IsSignedIn) {
 #if UNITY_EDITOR
         if (ClonesManager.IsClone())
             profile = "Client";
+#else
+        // Lets two copies of the same build run on one PC (host + client):
+        //   AlbaMod.exe -profile Client
+        string[] args = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++) {
+            if (args[i] == "-profile") {
+                profile = args[i + 1];
+                break;
+            }
+        }
 #endif
 
+        if (!AuthenticationService.Instance.IsSignedIn) {
             AuthenticationService.Instance.SwitchProfile(profile);
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
+        IsInitialized = true;
         Debug.Log($"Signed in as {AuthenticationService.Instance.PlayerId} (profile: {profile})");
     }
 
     public async Task<string> CreateLobby(string lobbyName) {
         try {
+            await Init();
+
             string relayCode = await RelayManager.Instance.CreateRelay();
+            if (string.IsNullOrEmpty(relayCode)) {
+                Debug.LogError("Lobby creation aborted: relay allocation failed.");
+                return null;
+            }
 
             var options = new CreateLobbyOptions {
                 IsPrivate = false,
@@ -69,9 +96,23 @@ public class LobbyManager : MonoBehaviour {
 
     public async Task<bool> JoinLobbyById(string lobbyId) {
         try {
+            await Init();
+
             _currentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId);
-            string relayCode = _currentLobby.Data["RelayCode"].Value;
-            await RelayManager.Instance.JoinRelay(relayCode);
+
+            if (_currentLobby.Data == null
+                || !_currentLobby.Data.TryGetValue("RelayCode", out DataObject relayData)
+                || string.IsNullOrEmpty(relayData.Value)) {
+                Debug.LogError("Lobby join aborted: lobby has no relay code.");
+                return false;
+            }
+
+            bool relayJoined = await RelayManager.Instance.JoinRelay(relayData.Value);
+            if (!relayJoined) {
+                Debug.LogError("Lobby join aborted: could not join relay.");
+                return false;
+            }
+
             Debug.Log($"Joined lobby: {lobbyId}");
             return true;
         }
@@ -83,6 +124,7 @@ public class LobbyManager : MonoBehaviour {
 
     public async Task<List<Lobby>> FetchLobbies() {
         try {
+            await Init();
             var options = new QueryLobbiesOptions { Count = 10 };
             QueryResponse response = await LobbyService.Instance.QueryLobbiesAsync(options);
             return response.Results;
@@ -95,15 +137,18 @@ public class LobbyManager : MonoBehaviour {
 
     public async Task LeaveLobby() {
         if (_currentLobby == null) return;
+
+        string lobbyId = _currentLobby.Id;
+        _currentLobby = null;
+
         try {
             await LobbyService.Instance.RemovePlayerAsync(
-                _currentLobby.Id,
+                lobbyId,
                 AuthenticationService.Instance.PlayerId
             );
-            _currentLobby = null;
         }
         catch (LobbyServiceException e) {
-            Debug.LogError($"Leave lobby failed: {e}");
+            Debug.LogWarning($"Leave lobby failed: {e.Message}");
         }
     }
 
@@ -112,23 +157,42 @@ public class LobbyManager : MonoBehaviour {
         HandlePoll();
     }
 
-    // Host must ping lobby every 15s or it expires
+    // Host must ping lobby every 15s or it expires. Use unscaled time so a paused
+    // game (or an alt-tabbed host) keeps the lobby alive.
     async void HandleHeartbeat() {
-        if (_currentLobby == null || !IsHost) return;
-        _heartbeatTimer += Time.deltaTime;
-        if (_heartbeatTimer >= HeartbeatInterval) {
-            _heartbeatTimer = 0f;
+        if (_currentLobby == null || !IsHost || _heartbeatInFlight) return;
+        _heartbeatTimer += Time.unscaledDeltaTime;
+        if (_heartbeatTimer < HeartbeatInterval) return;
+
+        _heartbeatTimer = 0f;
+        _heartbeatInFlight = true;
+        try {
             await LobbyService.Instance.SendHeartbeatPingAsync(_currentLobby.Id);
+        }
+        catch (LobbyServiceException e) {
+            Debug.LogWarning($"Lobby heartbeat failed: {e.Message}");
+        }
+        finally {
+            _heartbeatInFlight = false;
         }
     }
 
     // Poll for lobby updates (client waiting for host)
     async void HandlePoll() {
-        if (_currentLobby == null) return;
-        _pollTimer += Time.deltaTime;
-        if (_pollTimer >= PollInterval) {
-            _pollTimer = 0f;
+        if (_currentLobby == null || _pollInFlight) return;
+        _pollTimer += Time.unscaledDeltaTime;
+        if (_pollTimer < PollInterval) return;
+
+        _pollTimer = 0f;
+        _pollInFlight = true;
+        try {
             _currentLobby = await LobbyService.Instance.GetLobbyAsync(_currentLobby.Id);
+        }
+        catch (LobbyServiceException e) {
+            Debug.LogWarning($"Lobby poll failed: {e.Message}");
+        }
+        finally {
+            _pollInFlight = false;
         }
     }
 }

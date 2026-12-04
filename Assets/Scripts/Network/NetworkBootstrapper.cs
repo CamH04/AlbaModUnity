@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 public class NetworkBootstrapper : MonoBehaviour {
     public static NetworkBootstrapper Instance;
@@ -21,6 +22,9 @@ public class NetworkBootstrapper : MonoBehaviour {
     private Transform[] _spawnPoints;
 
     void Awake() {
+        // Needed so a host keeps heartbeating the lobby and simulating while alt-tabbed.
+        Application.runInBackground = true;
+
         if (Instance == null) {
             Instance = this;
             DontDestroyOnLoad(gameObject);
@@ -29,27 +33,65 @@ public class NetworkBootstrapper : MonoBehaviour {
     }
 
     async void Start() {
-        await LobbyManager.Instance.Init();
+        try {
+            await LobbyManager.Instance.Init();
+        }
+        catch (System.Exception e) {
+            Debug.LogError($"Unity Services sign-in failed: {e}");
+        }
     }
 
-    public async void StartHost(string lobbyName) {
-        await LobbyManager.Instance.CreateLobby(lobbyName);
+    public async Task<bool> StartHost(string lobbyName) {
+        try {
+            await LobbyManager.Instance.Init();
 
-        NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
-        NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
+            string lobbyId = await LobbyManager.Instance.CreateLobby(lobbyName);
+            if (string.IsNullOrEmpty(lobbyId)) {
+                Debug.LogError("Host start aborted: could not create lobby/relay.");
+                return false;
+            }
 
-        NetworkManager.Singleton.StartHost();
-        Debug.Log("Host started — waiting in lobby");
+            NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
+            NetworkManager.Singleton.ConnectionApprovalCallback = ApprovalCheck;
+
+            if (!NetworkManager.Singleton.StartHost()) {
+                Debug.LogError("Host start aborted: NetworkManager.StartHost failed.");
+                return false;
+            }
+
+            Debug.Log("Host started - waiting in lobby");
+            return true;
+        }
+        catch (System.Exception e) {
+            Debug.LogError($"Host start failed: {e}");
+            return false;
+        }
     }
 
-    public async void StartClient(string lobbyId) {
-        bool joined = await LobbyManager.Instance.JoinLobbyById(lobbyId);
-        if (!joined) return;
+    public async Task<bool> StartClient(string lobbyId) {
+        try {
+            await LobbyManager.Instance.Init();
 
-        NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
+            bool joined = await LobbyManager.Instance.JoinLobbyById(lobbyId);
+            if (!joined) {
+                Debug.LogError("Client start aborted: could not join lobby/relay.");
+                return false;
+            }
 
-        NetworkManager.Singleton.StartClient();
-        Debug.Log("Client started");
+            NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
+
+            if (!NetworkManager.Singleton.StartClient()) {
+                Debug.LogError("Client start aborted: NetworkManager.StartClient failed.");
+                return false;
+            }
+
+            Debug.Log("Client started");
+            return true;
+        }
+        catch (System.Exception e) {
+            Debug.LogError($"Client start failed: {e}");
+            return false;
+        }
     }
 
     void ApprovalCheck(NetworkManager.ConnectionApprovalRequest request,
@@ -94,7 +136,7 @@ public class NetworkBootstrapper : MonoBehaviour {
             return _spawnPoints[index].position;
         }
 
-        Debug.LogWarning("No spawn points found in scene — using fallback position");
+        Debug.LogWarning("No spawn points found in scene ï¿½ using fallback position");
         return new Vector3(clientId * 3f, 4, 0);
     }
 
@@ -109,9 +151,17 @@ public class NetworkBootstrapper : MonoBehaviour {
     }
 
     public async void Disconnect() {
-        await LobbyManager.Instance.LeaveLobby();
-        if (NetworkManager.Singleton != null)
+        try {
+            if (LobbyManager.Instance != null)
+                await LobbyManager.Instance.LeaveLobby();
+        }
+        catch (System.Exception e) {
+            Debug.LogWarning($"Disconnect: leaving lobby failed: {e.Message}");
+        }
+
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
             NetworkManager.Singleton.Shutdown();
+
         _spawningInProgress = false;
         SceneManager.LoadScene(lobbySceneName);
     }
@@ -127,7 +177,7 @@ public class NetworkBootstrapper : MonoBehaviour {
 
         RefreshSpawnPoints(); // grab spawn points now that Game scene is active
 
-        Debug.Log("Game scene loaded — scheduling player spawn next frame");
+        Debug.Log("Game scene loaded ï¿½ scheduling player spawn next frame");
         _spawningInProgress = true;
         StartCoroutine(SpawnPlayersNextFrame());
     }
@@ -143,7 +193,7 @@ public class NetworkBootstrapper : MonoBehaviour {
         RefreshSpawnPoints();
 
         if (_spawnPoints == null || _spawnPoints.Length == 0) {
-            Debug.LogWarning("No spawn points found after map load — retrying...");
+            Debug.LogWarning("No spawn points found after map load ï¿½ retrying...");
 
             // Retry a few times in case the map is still instantiating
             int retries = 0;
@@ -161,7 +211,7 @@ public class NetworkBootstrapper : MonoBehaviour {
             Debug.Log($"Found {_spawnPoints.Length} spawn points for player spawning");
         }
 
-        Debug.Log($"Spawning players — connected clients: {NetworkManager.Singleton.ConnectedClientsIds.Count}");
+        Debug.Log($"Spawning players ï¿½ connected clients: {NetworkManager.Singleton.ConnectedClientsIds.Count}");
 
         foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds) {
             try {
@@ -183,7 +233,7 @@ public class NetworkBootstrapper : MonoBehaviour {
         if (player == null)
             Debug.LogError($"Player for client {clientId} destroyed after spawn");
         else
-            Debug.Log($"Player survived — pos: {player.transform.position} | active: {player.activeSelf}");
+            Debug.Log($"Player survived ï¿½ pos: {player.transform.position} | active: {player.activeSelf}");
     }
 
 

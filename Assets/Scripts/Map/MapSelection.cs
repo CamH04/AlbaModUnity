@@ -7,9 +7,9 @@ public class MapSelection : MonoBehaviour {
     private int _selectedIndex = 0;
 
     public int SelectedIndex => _selectedIndex;
-    public MapDefinition SelectedMap => mapRegistry != null
-        && _selectedIndex < mapRegistry.maps.Length
-        ? mapRegistry.maps[_selectedIndex] : null;
+    public MapDefinition SelectedMap => GetMap(_selectedIndex);
+    public int MapCount => mapRegistry != null && mapRegistry.maps != null
+        ? mapRegistry.maps.Length : 0;
 
     void Awake() {
         if (Instance == null) {
@@ -19,14 +19,20 @@ public class MapSelection : MonoBehaviour {
         else Destroy(gameObject);
     }
 
+    public MapDefinition GetMap(int index) {
+        if (mapRegistry == null || mapRegistry.maps == null) return null;
+        if (index < 0 || index >= mapRegistry.maps.Length) return null;
+        return mapRegistry.maps[index];
+    }
+
     public void SelectMap(int index) {
-        if (mapRegistry == null || index >= mapRegistry.maps.Length) return;
+        if (GetMap(index) == null) return;
         _selectedIndex = index;
         Debug.Log($"[AlbaMod] Map selected: {mapRegistry.maps[index].mapName}");
     }
 
     public void SelectRandom() {
-        if (mapRegistry == null || mapRegistry.maps.Length == 0) return;
-        SelectMap(Random.Range(0, mapRegistry.maps.Length));
+        if (MapCount == 0) return;
+        SelectMap(Random.Range(0, MapCount));
     }
 }
