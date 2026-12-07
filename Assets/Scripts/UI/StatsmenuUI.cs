@@ -16,16 +16,69 @@ public class StatsMenuUI : MonoBehaviour {
     public TextMeshProUGUI stimTimeText;
     public TextMeshProUGUI grappleDistanceText;
 
+    [Header("Profile")]
+    public TMP_InputField usernameInput;
+    public Button renameButton;
+    public TMP_Text usernameStatusText;
+
     void Start() {
         if (statsPanel != null)
             statsPanel.SetActive(false);
+
+        if (renameButton != null)
+            renameButton.onClick.AddListener(OnRenameClicked);
+
+        if (usernameInput != null) {
+            usernameInput.characterLimit = PlayerProfile.MaxUsernameLength;
+            usernameInput.SetTextWithoutNotify(PlayerProfile.Username);
+        }
+
+        if (usernameStatusText != null)
+            usernameStatusText.text = "";
     }
 
     public void OpenStats() {
         if (statsPanel != null)
             statsPanel.SetActive(true);
 
+        RefreshProfile();
         RefreshStats();
+    }
+
+    void RefreshProfile() {
+        if (usernameInput != null && !usernameInput.isFocused)
+            usernameInput.SetTextWithoutNotify(PlayerProfile.Username);
+    }
+
+    public void OnRenameClicked() {
+        string raw = usernameInput != null ? usernameInput.text : "";
+
+        if (!PlayerProfile.TrySetUsername(raw, out string error)) {
+            SetStatus(error);
+            return;
+        }
+
+        string name = PlayerProfile.Username;
+        if (usernameInput != null)
+            usernameInput.SetTextWithoutNotify(name);
+
+        var localPlayer = FindLocalPlayerName();
+        if (localPlayer != null)
+            localPlayer.SetLocalName(name);
+
+        SetStatus($"Username set to {name}");
+    }
+
+    PlayerNameSync FindLocalPlayerName() {
+        foreach (var player in FindObjectsByType<PlayerNameSync>(FindObjectsSortMode.None))
+            if (player.IsOwner) return player;
+
+        return null;
+    }
+
+    void SetStatus(string message) {
+        if (usernameStatusText != null)
+            usernameStatusText.text = message;
     }
 
     public void CloseStats() {

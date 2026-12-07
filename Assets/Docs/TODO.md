@@ -3,10 +3,9 @@
 add vinrax to sketfab credits
 
 # Changes To Do
-+ Make respawn 5 seconds
++ test username changing
 
 # To Add
-+ Add box in main menu to make username
 + leave and join lobby text
 + add countdown when starting lobby (voice line of control)
 + add starting noise (pickup.mp3) and respawn noise (TBD)

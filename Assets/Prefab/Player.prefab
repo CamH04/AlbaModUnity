@@ -303,6 +303,7 @@ GameObject:
   - component: {fileID: 1724096230586490327}
   - component: {fileID: -6480912638060949110}
   - component: {fileID: 3310448262674695799}
+  - component: {fileID: 8690399088001741454}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -442,6 +443,7 @@ MonoBehaviour:
   allowDoubleJump: 1
   absoluteSpeedCap: 40
   orientation: {fileID: 6673821924969013201}
+  abductMaxStep: 6
 --- !u!114 &2616399451006579577
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -546,6 +548,12 @@ MonoBehaviour:
     m_Bits: 65
   swingMode: 1
   swingRadius: 15
+  swingAirControl: 0.6
+  swingAirAccel: 16
+  reelSpeed: 14
+  minRopeLength: 2.5
+  swingGravityMult: 1
+  swingMaxSpeed: 60
   ropeRenderer: {fileID: 2331461148072650049}
   stimDuration: 4
   stimCooldown: 10
@@ -820,6 +828,19 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   Yaw:
     m_InternalValue: 0
+--- !u!114 &8690399088001741454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5994856343534761650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f659102713416294ea1cb9e21b41dfd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &8220790024536940127
 GameObject:
   m_ObjectHideFlags: 0

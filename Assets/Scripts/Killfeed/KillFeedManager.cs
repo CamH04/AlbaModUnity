@@ -21,8 +21,7 @@ public class KillFeedManager : NetworkBehaviour {
     }
 
     string GetPlayerName(ulong clientId) {
-        // For now uses Client ID as name — hook into a player name system later
-        return clientId == 0 ? "Host" : $"Player {clientId}";
+        return PlayerNameSync.GetName(clientId);
     }
 
     [ClientRpc]
