@@ -1,13 +1,11 @@
 # Link To Bugs Trello Board: https://trello.com/b/vTTwVn4M
 
-add vinrax to sketfab credits
 
 # Changes To Do
 + test username changing
 
 # To Add
 + leave and join lobby text
-+ add countdown when starting lobby (voice line of control)
 + add starting noise (pickup.mp3) and respawn noise (TBD)
 + Settings
 + Chat

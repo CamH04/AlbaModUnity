@@ -49,6 +49,11 @@ public class PlayerController : NetworkBehaviour {
     // movement input for steering without duplicating keyboard polling.
     public Vector2 MoveInput => _moveInput;
 
+    // Set by the start countdown (or any intro sequence) to stop the local
+    // player moving, jumping or using movement abilities. Looking around is
+    // still allowed; gravity keeps running so the player settles on spawn.
+    public bool InputLocked { get; set; }
+
     void Awake() {
         _motor = GetComponent<PlayerMotor>();
         _wallRun = GetComponent<WallRunController>();
@@ -118,13 +123,20 @@ public class PlayerController : NetworkBehaviour {
 
         float x = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
         float y = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
-        _moveInput = new Vector2(x, y);
+        _moveInput = InputLocked ? Vector2.zero : new Vector2(x, y);
         _lookInput = mouse.delta.ReadValue();
 
-        if (kb.spaceKey.wasPressedThisFrame) { _jumpPressed = true; _jumpHeld = true; }
-        if (kb.spaceKey.wasReleasedThisFrame) _jumpHeld = false;
-        if (kb.leftCtrlKey.wasPressedThisFrame && !_motor.IsAbducting) OnSlidePressed();
-        if (kb.leftCtrlKey.wasReleasedThisFrame) OnSlideReleased();
+        if (InputLocked) {
+            // Countdown / intro: ignore jump and slide input entirely.
+            _jumpPressed = false;
+            _jumpHeld = false;
+        }
+        else {
+            if (kb.spaceKey.wasPressedThisFrame) { _jumpPressed = true; _jumpHeld = true; }
+            if (kb.spaceKey.wasReleasedThisFrame) _jumpHeld = false;
+            if (kb.leftCtrlKey.wasPressedThisFrame && !_motor.IsAbducting) OnSlidePressed();
+            if (kb.leftCtrlKey.wasReleasedThisFrame) OnSlideReleased();
+        }
 
         _yaw += _lookInput.x * mouseSensitivity;
         _pitch -= _lookInput.y * mouseSensitivity;
@@ -137,6 +149,16 @@ public class PlayerController : NetworkBehaviour {
 
     void FixedUpdate() {
         if (!_isOwned) return;
+
+        if (InputLocked) {
+            // Countdown / intro: no movement input, but let the motor apply
+            // gravity so the player settles onto the spawn point.
+            if (_slide.IsSliding) _slide.CancelSlide();
+            _jumpPressed = false;
+            _jumpHeld = false;
+            _motor.Move(Vector2.zero, false);
+            return;
+        }
 
         // Chain Lash yank: the motor owns movement while it plays out.
         if (_motor.IsAbducting) {

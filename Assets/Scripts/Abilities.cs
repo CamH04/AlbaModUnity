@@ -121,6 +121,12 @@ public class Abilities : MonoBehaviour {
             return;
         }
 
+        // Start countdown / intro: no abilities, and drop any grapple in progress.
+        if (_playerController != null && _playerController.InputLocked) {
+            if (_isGrappling) CancelGrappleForExternalForce();
+            return;
+        }
+
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
