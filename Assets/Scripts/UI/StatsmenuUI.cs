@@ -12,6 +12,11 @@ public class StatsMenuUI : MonoBehaviour {
     public TextMeshProUGUI sniperKillsText;
     public TextMeshProUGUI chainKillsText;
 
+    [Header("Combat Stats")]
+    public TextMeshProUGUI damageDealtText;
+    public TextMeshProUGUI damageTakenText;
+    public TextMeshProUGUI deathsText;
+
     [Header("Ability Stats")]
     public TextMeshProUGUI stimTimeText;
     public TextMeshProUGUI grappleDistanceText;
@@ -98,6 +103,10 @@ public class StatsMenuUI : MonoBehaviour {
         if (rocketKillsText != null) rocketKillsText.text = s.rocketLauncherKills.ToString();
         if (sniperKillsText != null) sniperKillsText.text = s.sniperKills.ToString();
         if (chainKillsText != null) chainKillsText.text = s.chainKills.ToString();
+
+        if (damageDealtText != null) damageDealtText.text = s.totalDamageDealt.ToString("F0");
+        if (damageTakenText != null) damageTakenText.text = s.totalDamageTaken.ToString("F0");
+        if (deathsText != null) deathsText.text = s.totalDeaths.ToString();
 
         if (stimTimeText != null)
             stimTimeText.text = FormatTime(s.totalStimTimeSeconds);

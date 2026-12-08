@@ -63,7 +63,29 @@ public class PlayerHealth : NetworkBehaviour {
         _lastDamageSourceClientId = attackerClientId;
         _lastDamageWeaponName = weaponName;
 
-        _health.Value = Mathf.Max(0f, _health.Value - amount);
+        float before = _health.Value;
+        float after = Mathf.Max(0f, before - amount);
+        float applied = before - after;
+        _health.Value = after;
+
+        // Report actual health removed so stats match what the victim saw.
+        if (applied > 0f)
+            ReportDamageClientRpc(applied, attackerClientId, OwnerClientId);
+    }
+
+    [ClientRpc]
+    void ReportDamageClientRpc(float amount, ulong attackerClientId, ulong victimClientId) {
+        if (LocalStatsTracker.Instance == null) return;
+
+        ulong localId = NetworkManager.Singleton != null
+            ? NetworkManager.Singleton.LocalClientId
+            : ulong.MaxValue;
+
+        if (victimClientId == localId)
+            LocalStatsTracker.Instance.RegisterDamageTaken(amount);
+
+        if (attackerClientId == localId && attackerClientId != victimClientId)
+            LocalStatsTracker.Instance.RegisterDamageDealt(amount);
     }
 
     // Called on the server only
@@ -75,6 +97,9 @@ public class PlayerHealth : NetworkBehaviour {
     void HandleDeath() {
         _isDead = true;
         OnDied?.Invoke();
+
+        if (IsOwner)
+            LocalStatsTracker.Instance?.RegisterDeath();
 
         // Report to kill feed
         if (IsServer && KillFeedManager.Instance != null)

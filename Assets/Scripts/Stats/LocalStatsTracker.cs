@@ -11,6 +11,11 @@ public class PlayerStats {
     public int sniperKills;
     public int chainKills;
 
+    // Combat
+    public float totalDamageDealt;
+    public float totalDamageTaken;
+    public int totalDeaths;
+
     // Abilities
     public float totalStimTimeSeconds;
     public float totalGrappleDistanceMeters;
@@ -50,6 +55,10 @@ public class LocalStatsTracker : MonoBehaviour {
         TrackGrappleDistance();
     }
 
+    void OnApplicationQuit() {
+        SaveStats();
+    }
+
     // ── Kill tracking ─────────────────────────────────────────────────────────
 
     public void RegisterKill(string weaponName) {
@@ -63,6 +72,26 @@ public class LocalStatsTracker : MonoBehaviour {
 
         SaveStats();
         Debug.Log($"[AlbaMod Stats] Kill registered with {weaponName} | Total: {_stats.totalKills}");
+    }
+
+    // ── Damage tracking ───────────────────────────────────────────────────────
+
+    // Damage accumulates in memory and is flushed on kill/death/quit so we
+    // don't hit the disk on every bullet.
+    public void RegisterDamageDealt(float amount) {
+        if (amount <= 0f) return;
+        _stats.totalDamageDealt += amount;
+    }
+
+    public void RegisterDamageTaken(float amount) {
+        if (amount <= 0f) return;
+        _stats.totalDamageTaken += amount;
+    }
+
+    public void RegisterDeath() {
+        _stats.totalDeaths++;
+        SaveStats();
+        Debug.Log($"[AlbaMod Stats] Death registered | Total: {_stats.totalDeaths}");
     }
 
     // ── Stim tracking ─────────────────────────────────────────────────────────
@@ -156,6 +185,9 @@ public class LocalStatsTracker : MonoBehaviour {
             $"  Rocket Launcher:    {s.rocketLauncherKills}\n" +
             $"  HAMR (Sniper):      {s.sniperKills}\n" +
             $"  Abduct Chain:       {s.chainKills}\n" +
+            $"Damage Dealt:         {s.totalDamageDealt:F0}\n" +
+            $"Damage Taken:         {s.totalDamageTaken:F0}\n" +
+            $"Deaths:               {s.totalDeaths}\n" +
             $"Stim Time:            {FormatTime(s.totalStimTimeSeconds)}\n" +
             $"Grapple Distance:     {s.totalGrappleDistanceMeters:F0}m\n" +
             $"=====================";

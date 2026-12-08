@@ -6,7 +6,6 @@
 + test player leaving and joining in killfeed
 
 # To Add
-+ Add dmg taken, dmg dealt, deaths to stats
 + cooldown indicator (for stim, grapple abilities and chain lash)
 
 + Settings
