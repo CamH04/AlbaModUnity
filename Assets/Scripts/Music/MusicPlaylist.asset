@@ -27,4 +27,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b229d2f8743d10c4dbbcbd4f358cdc4d, type: 2}
   lighthouseTracks:
   - {fileID: 11400000, guid: 9e0efa967de34cb3a326137bc9903d39, type: 2}
+  - {fileID: 11400000, guid: 75f4a9400256d2448b2de970728f0331, type: 2}
   - {fileID: 11400000, guid: 56e7d6d4c716d1244a334d1157a2666e, type: 2}

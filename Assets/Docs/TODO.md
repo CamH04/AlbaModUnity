@@ -6,8 +6,6 @@
 + test player leaving and joining in killfeed
 
 # To Add
-+ add starting noise (pickup.mp3) and respawn noise (TBD)
-+ Make killfeed look and appear like terminal text
 + Add dmg taken, dmg dealt, deaths to stats
 + cooldown indicator (for stim, grapple abilities and chain lash)
 
@@ -17,6 +15,7 @@
 + Gib on death with nighengale death particles?
 + wall kick?
 + Rail grinding????
++ lobby up too 4 players (free for all)
 
 
 + Home Base

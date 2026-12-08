@@ -231,6 +231,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
+  joinVerb: joined
+  leaveVerb: left
+  joinAnnounceDelay: 0.5
+  nameWaitTimeout: 5
 --- !u!1 &103753628
 GameObject:
   m_ObjectHideFlags: 0
@@ -2233,7 +2237,9 @@ MonoBehaviour:
   goText: GO!
   goDisplayTime: 0.75
   startClip: {fileID: 8300000, guid: abc1f9bc12aeffa4eb592ace3a79df80, type: 3}
-  startClipVolume: 1
+  startClipVolume: 0.68
+  startSound: {fileID: 8300000, guid: a010e5dc3af42154fa56d0c8d859225d, type: 3}
+  startSoundVolume: 1
   freezePlayers: 1
   countdownRoot: {fileID: 0}
   countdownText: {fileID: 0}
@@ -2738,11 +2744,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1811585198}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -50, y: -50}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 700, y: 220}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &1245605278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2761,9 +2767,9 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 0
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
+  m_Spacing: 4
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
@@ -4129,11 +4135,11 @@ RectTransform:
   - {fileID: 1245605277}
   m_Father: {fileID: 1794981072}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -500, y: -50}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 40, y: -40}
   m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &1811585199
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4151,10 +4157,17 @@ MonoBehaviour:
   maxEntries: 5
   entryLifetime: 5
   fadeTime: 0.5
+  prompt: '> '
+  typewriterEffect: 1
+  charactersPerSecond: 90
+  cursor: _
+  cursorBlinkInterval: 0.4
   localPlayerColor: {r: 0.6320754, g: 0.020870427, b: 0.24295609, a: 1}
   enemyColor: {r: 1, g: 0.3, b: 0.3, a: 1}
   defaultColor: {r: 1, g: 1, b: 1, a: 1}
   weaponColor: {r: 0.3768336, g: 0, b: 0.6886792, a: 1}
+  joinColor: {r: 0.35, g: 0.9, b: 0.45, a: 1}
+  leaveColor: {r: 1, g: 0.55, b: 0.35, a: 1}
 --- !u!1 &1923993962
 GameObject:
   m_ObjectHideFlags: 0
@@ -4850,3 +4863,4 @@ SceneRoots:
   - {fileID: 424929454}
   - {fileID: 1619307183}
   - {fileID: 816470301}
+

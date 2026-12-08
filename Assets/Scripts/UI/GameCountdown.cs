@@ -24,12 +24,19 @@ public class GameCountdown : MonoBehaviour {
     public float goDisplayTime = 0.75f;
 
     [Header("Audio")]
-    [Tooltip("Drag an .mp3 file here. It plays once, right when the countdown starts.")]
+    [Tooltip("Voice line played once, right when the countdown starts.")]
     public AudioClip startClip;
 
     [Range(0f, 1f)]
     [Tooltip("Volume of the start clip.")]
     public float startClipVolume = 1f;
+
+    [Tooltip("Extra sound effect played alongside the start clip (e.g. a pickup noise).")]
+    public AudioClip startSound;
+
+    [Range(0f, 1f)]
+    [Tooltip("Volume of the extra start sound.")]
+    public float startSoundVolume = 1f;
 
     [Header("Players")]
     [Tooltip("Freeze player movement, jumping and abilities until the countdown ends.")]
@@ -79,10 +86,12 @@ public class GameCountdown : MonoBehaviour {
 
         if (countdownRoot != null) countdownRoot.SetActive(true);
 
-        if (startClip != null && _audio != null) {
-            _audio.clip = startClip;
-            _audio.volume = startClipVolume;
-            _audio.Play();
+        if (_audio != null) {
+            if (startClip != null)
+                _audio.PlayOneShot(startClip, startClipVolume);
+
+            if (startSound != null)
+                _audio.PlayOneShot(startSound, startSoundVolume);
         }
 
         SetPlayerLocked(player, freezePlayers);

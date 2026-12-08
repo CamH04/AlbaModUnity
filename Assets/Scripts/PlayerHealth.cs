@@ -7,6 +7,16 @@ public class PlayerHealth : NetworkBehaviour {
     public float maxHealth = 100f;
     public float respawnDelay = 5f;
 
+    [Header("Audio")]
+    [Tooltip("Clip played for this player when they respawn.")]
+    public AudioClip respawnClip;
+
+    [Range(0f, 1f)]
+    [Tooltip("Volume of the respawn clip.")]
+    public float respawnClipVolume = 1f;
+
+    private AudioSource _audioSource;
+
     private ulong _lastDamageSourceClientId;
     private string _lastDamageWeaponName = "Unknown";
 
@@ -44,7 +54,7 @@ public class PlayerHealth : NetworkBehaviour {
             HandleDeath();
     }
 
-    // Called on the server only — e.g. from a bullet hit
+    // Called on the server only ï¿½ e.g. from a bullet hit
     public void TakeDamage(float amount, ulong attackerClientId = 0,
     string weaponName = "Unknown") {
         if (!IsServer) return;
@@ -112,6 +122,8 @@ public class PlayerHealth : NetworkBehaviour {
         transform.position = spawnPosition;
         if (cc != null) cc.enabled = true;
 
+        PlayRespawnClip();
+
         if (IsOwner) {
             var pc = GetComponent<PlayerController>();
             if (pc != null) pc.enabled = true;
@@ -125,6 +137,22 @@ public class PlayerHealth : NetworkBehaviour {
         }
 
         OnRespawned?.Invoke();
+    }
+
+    void PlayRespawnClip() {
+        if (respawnClip == null) return;
+
+        if (_audioSource == null) {
+            _audioSource = GetComponent<AudioSource>();
+            if (_audioSource == null)
+                _audioSource = gameObject.AddComponent<AudioSource>();
+
+            _audioSource.playOnAwake = false;
+            _audioSource.loop = false;
+            _audioSource.spatialBlend = 1f; // 3D: comes from the player's position
+        }
+
+        _audioSource.PlayOneShot(respawnClip, respawnClipVolume);
     }
 
     // Server resets health and teleports player to a spawn point

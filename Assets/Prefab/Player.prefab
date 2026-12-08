@@ -729,6 +729,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   maxHealth: 100
   respawnDelay: 3
+  respawnClip: {fileID: 8300000, guid: 66d43d8d38acc964e8eacb1499b83fbf, type: 3}
+  respawnClipVolume: 0.596
 --- !u!114 &-7064571964729746279
 MonoBehaviour:
   m_ObjectHideFlags: 0
