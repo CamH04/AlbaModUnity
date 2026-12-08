@@ -22,6 +22,8 @@ public class KillFeedUI : MonoBehaviour {
     public Color enemyColor = new Color(1f, 0.3f, 0.3f); // red for enemies
     public Color defaultColor = Color.white;
     public Color weaponColor = new Color(0.9f, 0.75f, 0.2f); // gold for weapon
+    public Color joinColor = new Color(0.35f, 0.9f, 0.45f);  // green for "joined"
+    public Color leaveColor = new Color(1f, 0.55f, 0.35f);   // orange for "left"
 
     private Queue<GameObject> _activeEntries = new Queue<GameObject>();
 
@@ -46,21 +48,41 @@ public class KillFeedUI : MonoBehaviour {
         var victim = entryObj.transform.Find("VictimName")?.GetComponent<TextMeshProUGUI>();
         var weaponIcon = entryObj.transform.Find("WeaponIcon")?.GetComponent<Image>();
 
-        ulong localId = NetworkManager.Singleton.LocalClientId;
+        ulong localId = NetworkManager.Singleton != null
+            ? NetworkManager.Singleton.LocalClientId
+            : ulong.MaxValue;
 
-        if (killer != null) {
-            killer.text = entry.killerName;
-            killer.color = entry.killerClientId == localId ? localPlayerColor : enemyColor;
+        if (entry.isSystemMessage) {
+            // "Name joined" / "Name left": name in the killer slot, verb in the
+            // weapon slot, victim slot left empty.
+            if (killer != null) {
+                killer.text = entry.killerName;
+                killer.color = entry.killerClientId == localId ? localPlayerColor : defaultColor;
+            }
+
+            if (weapon != null) {
+                weapon.text = entry.weaponName;
+                weapon.color = entry.isJoin ? joinColor : leaveColor;
+            }
+
+            if (victim != null)
+                victim.text = string.Empty;
         }
+        else {
+            if (killer != null) {
+                killer.text = entry.killerName;
+                killer.color = entry.killerClientId == localId ? localPlayerColor : enemyColor;
+            }
 
-        if (victim != null) {
-            victim.text = entry.victimName;
-            victim.color = entry.victimClientId == localId ? localPlayerColor : enemyColor;
-        }
+            if (victim != null) {
+                victim.text = entry.victimName;
+                victim.color = entry.victimClientId == localId ? localPlayerColor : enemyColor;
+            }
 
-        if (weapon != null) {
-            weapon.text = entry.weaponName;
-            weapon.color = weaponColor;
+            if (weapon != null) {
+                weapon.text = entry.weaponName;
+                weapon.color = weaponColor;
+            }
         }
 
         StartCoroutine(FadeAndRemove(entryObj, entryLifetime, fadeTime));

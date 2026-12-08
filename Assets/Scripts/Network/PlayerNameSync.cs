@@ -12,6 +12,12 @@ using UnityEngine;
 /// request carries a valid device-bound authorization token.
 /// </summary>
 public class PlayerNameSync : NetworkBehaviour {
+    /// <summary>
+    /// Fires whenever a connected player's display name is registered or changed.
+    /// Used by KillFeedManager to announce joins with the right name.
+    /// </summary>
+    public static event System.Action<ulong, string> NameRegistered;
+
     private static readonly Dictionary<ulong, string> Names = new Dictionary<ulong, string>();
 
     private readonly NetworkVariable<FixedString64Bytes> _displayName =
@@ -83,9 +89,12 @@ public class PlayerNameSync : NetworkBehaviour {
 
     void UpdateRegistry() {
         if (!IsSpawned) return;
-        Names[OwnerClientId] = string.IsNullOrEmpty(DisplayName)
+        string name = string.IsNullOrEmpty(DisplayName)
             ? DefaultName(OwnerClientId)
             : DisplayName;
+
+        Names[OwnerClientId] = name;
+        NameRegistered?.Invoke(OwnerClientId, name);
     }
 
     static FixedString128Bytes BuildAuthorizationToken(string name) {

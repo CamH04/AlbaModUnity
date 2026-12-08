@@ -3,16 +3,16 @@
 
 # Changes To Do
 + test username changing
++ test player leaving and joining in killfeed
 
 # To Add
-+ leave and join lobby text
 + add starting noise (pickup.mp3) and respawn noise (TBD)
-+ Settings
-+ Chat
-+ cooldown indicator (for stim, grapple abilities and chain lash)
-
 + Make killfeed look and appear like terminal text
 + Add dmg taken, dmg dealt, deaths to stats
++ cooldown indicator (for stim, grapple abilities and chain lash)
+
++ Settings
++ Chat
 
 + Gib on death with nighengale death particles?
 + wall kick?
