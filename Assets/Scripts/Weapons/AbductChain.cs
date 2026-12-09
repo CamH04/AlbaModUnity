@@ -62,6 +62,20 @@ public class AbductChain : WeaponBase {
     [Header("Impact")]
     public GameObject impactEffectPrefab;
 
+    // ── Cooldown API (read by the HUD) ──────────────────────────────────────
+    /// <summary>Seconds until the chain can be cast again (0 when ready).</summary>
+    public float CooldownRemaining {
+        get {
+            float remaining = cooldown - (Time.time - _lastFireTime);
+            if (_castLocked)
+                remaining = Mathf.Max(remaining, _castUnlockTime - Time.time);
+            return Mathf.Max(0f, remaining);
+        }
+    }
+
+    /// <summary>True when the chain is off cooldown and not mid-cast.</summary>
+    public bool IsReady => !_castLocked && Time.time - _lastFireTime >= cooldown;
+
     // ── Cast state ───────────────────────────────────────────────────────────
     private bool _castLocked;
     private bool _castVisualStarted;
