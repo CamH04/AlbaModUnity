@@ -2,10 +2,13 @@
 
 
 # Changes To Do
++ make rocket launcher proj speed faster
 + test username changing
 + test player leaving and joining in killfeed
 
 # To Add
++ Password protected lobbys (has icon showing its password protected)
+
 + Settings
 + Chat
 
