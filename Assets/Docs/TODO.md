@@ -6,8 +6,6 @@
 + test player leaving and joining in killfeed
 
 # To Add
-+ cooldown indicator (for stim, grapple abilities and chain lash)
-
 + Settings
 + Chat
 
