@@ -66,7 +66,7 @@ public class LobbyManager : MonoBehaviour {
         Debug.Log($"Signed in as {AuthenticationService.Instance.PlayerId} (profile: {profile})");
     }
 
-    public async Task<string> CreateLobby(string lobbyName) {
+    public async Task<string> CreateLobby(string lobbyName, string password = null) {
         try {
             await Init();
 
@@ -84,8 +84,17 @@ public class LobbyManager : MonoBehaviour {
                 }
             };
 
+            if (!string.IsNullOrWhiteSpace(password)) {
+                password = password.Trim();
+                if (password.Length < 8 || password.Length > 64) {
+                    Debug.LogError("Lobby creation failed: password must be 8-64 characters.");
+                    return null;
+                }
+                options.Password = password;
+            }
+
             _currentLobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, 2, options);
-            Debug.Log($"Lobby created: {_currentLobby.Id}");
+            Debug.Log($"Lobby created: {_currentLobby.Id} (password protected: {!string.IsNullOrWhiteSpace(password)})");
             return _currentLobby.Id;
         }
         catch (LobbyServiceException e) {
@@ -94,11 +103,16 @@ public class LobbyManager : MonoBehaviour {
         }
     }
 
-    public async Task<bool> JoinLobbyById(string lobbyId) {
+    public async Task<bool> JoinLobbyById(string lobbyId, string password = null) {
         try {
             await Init();
 
-            _currentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId);
+            if (!string.IsNullOrEmpty(password)) {
+                var joinOptions = new JoinLobbyByIdOptions { Password = password };
+                _currentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId, joinOptions);
+            } else {
+                _currentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(lobbyId);
+            }
 
             if (_currentLobby.Data == null
                 || !_currentLobby.Data.TryGetValue("RelayCode", out DataObject relayData)

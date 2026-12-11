@@ -5,6 +5,7 @@
 + make rocket launcher proj speed faster
 + test username changing
 + test player leaving and joining in killfeed
++ test password lobbys
 
 # To Add
 + Password protected lobbys (has icon showing its password protected)
@@ -22,8 +23,10 @@
 + + Game cabinits:
 + + + Nightingale
 + + + Osu!
++ + + need for madness 2
 
 + Guns
++ + Double barreled cannon (called the DBCM)
 + + Steel Boot can kick (melle attack) (parrys projectiles , travels at 1.5x speed and does flat 150 dmg on hit, mantreds stomp, inceasre run speed and jump height)
 + + Nitro cell from R6 but at mach 480912
 + + Shotgun (nockgun) 1 shot at close range
@@ -33,9 +36,10 @@
 + + Nether blade 1 tap mealee(riftwalk on right click 2 sec cd) 
 
 + Maps
++ + need for madness 1st track
 + + Chapel yard feels way to open
 + + Penshaw monument map (with worm killbox) 
-+ + Forest Map with Fog of war (like silent holl fog), a collection of high up treehouses (decrpit, rotten)
++ + Forest Map with Fog of war (like silent hill fog), a collection of high up treehouses (decrpit, rotten)
 + + Aldershot Gallaries
 
 + Characters

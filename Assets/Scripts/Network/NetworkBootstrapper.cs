@@ -41,11 +41,11 @@ public class NetworkBootstrapper : MonoBehaviour {
         }
     }
 
-    public async Task<bool> StartHost(string lobbyName) {
+    public async Task<bool> StartHost(string lobbyName, string password = null) {
         try {
             await LobbyManager.Instance.Init();
 
-            string lobbyId = await LobbyManager.Instance.CreateLobby(lobbyName);
+            string lobbyId = await LobbyManager.Instance.CreateLobby(lobbyName, password);
             if (string.IsNullOrEmpty(lobbyId)) {
                 Debug.LogError("Host start aborted: could not create lobby/relay.");
                 return false;
@@ -68,11 +68,11 @@ public class NetworkBootstrapper : MonoBehaviour {
         }
     }
 
-    public async Task<bool> StartClient(string lobbyId) {
+    public async Task<bool> StartClient(string lobbyId, string password = null) {
         try {
             await LobbyManager.Instance.Init();
 
-            bool joined = await LobbyManager.Instance.JoinLobbyById(lobbyId);
+            bool joined = await LobbyManager.Instance.JoinLobbyById(lobbyId, password);
             if (!joined) {
                 Debug.LogError("Client start aborted: could not join lobby/relay.");
                 return false;
