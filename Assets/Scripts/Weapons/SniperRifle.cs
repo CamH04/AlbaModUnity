@@ -43,7 +43,7 @@ public class SniperRifle : HitscanBase {
             scopeOverlay.SetActive(false);
     }
 
-    // WeaponBase.Update calls HandleInput — we handle zoom here too
+    // WeaponBase.Update calls HandleInput ï¿½ we handle zoom here too
     protected override void HandleInput() {
         if (!IsOwner) return;
         if (playerCamera == null) return;
@@ -84,7 +84,7 @@ public class SniperRifle : HitscanBase {
         currentAmmo--;
 
         if (fireSound != null && audioSource != null)
-            audioSource.PlayOneShot(fireSound, fireVolume);
+            audioSource.PlayOneShot(fireSound, fireVolume * GameSettings.GunVolume);
 
         FireServerRpc(
             playerCamera.transform.position,

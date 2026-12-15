@@ -104,7 +104,7 @@ public class RocketProjectile : ProjectileBase {
                 _hitAudioSource = gameObject.AddComponent<AudioSource>();
         }
 
-        _hitAudioSource.PlayOneShot(hitSound, hitVolume);
+        _hitAudioSource.PlayOneShot(hitSound, hitVolume * GameSettings.GunVolume);
     }
 
     void ApplyKnockback(GameObject target, Vector3 explosionPoint, float falloff) {

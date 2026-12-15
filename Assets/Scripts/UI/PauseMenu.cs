@@ -9,6 +9,9 @@ public class PauseMenu : MonoBehaviour {
     [Header("Panel")]
     public GameObject pausePanel;
 
+    [Header("Settings")]
+    public SettingsMenu settingsMenu;
+
     [Header("Music Controls")]
     public Slider volumeSlider;
     public Button playStopButton;
@@ -112,10 +115,13 @@ public class PauseMenu : MonoBehaviour {
     void SetPaused(bool paused) {
         _isPaused = paused;
         pausePanel.SetActive(paused);
+        if (!paused && settingsMenu != null)
+            settingsMenu.Close();
         Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = paused;
     }
 
     public void OnResumeClicked() => SetPaused(false);
+    public void OnSettingsClicked() => settingsMenu?.Open();
     public void OnLeaveClicked() => NetworkBootstrapper.Instance.Disconnect();
 }

@@ -48,7 +48,7 @@ public class RocketLauncher : WeaponBase {
         Debug.Log($"Firing rocket � direction: {fireDirection}");
 
         if (fireSound != null && audioSource != null)
-            audioSource.PlayOneShot(fireSound, fireVolume);
+            audioSource.PlayOneShot(fireSound, fireVolume * GameSettings.GunVolume);
 
         FireServerRpc(firePosition, fireDirection);
 

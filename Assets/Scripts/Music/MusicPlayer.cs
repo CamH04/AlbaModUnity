@@ -44,7 +44,7 @@ public class MusicPlayer : MonoBehaviour {
         set {
             volume = Mathf.Clamp01(value);
             if (_audioSource != null) _audioSource.volume = volume;
-            PlayerPrefs.SetFloat("AlbaMod_MusicVolume", volume);
+            GameSettings.SyncMusicVolume(volume);
         }
     }
 
@@ -62,7 +62,7 @@ public class MusicPlayer : MonoBehaviour {
     }
 
     void Start() {
-        volume = PlayerPrefs.GetFloat("AlbaMod_MusicVolume", 0.5f);
+        volume = GameSettings.MusicVolume;
         _audioSource.volume = volume;
 
         if (HasSelection)

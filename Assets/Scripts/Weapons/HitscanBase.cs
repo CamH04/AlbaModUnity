@@ -94,7 +94,7 @@ public abstract class HitscanBase : WeaponBase {
                 _audioSource = gameObject.AddComponent<AudioSource>();
         }
 
-        _audioSource.PlayOneShot(hitSound, hitVolume);
+        _audioSource.PlayOneShot(hitSound, hitVolume * GameSettings.GunVolume);
     }
 
     [ClientRpc]

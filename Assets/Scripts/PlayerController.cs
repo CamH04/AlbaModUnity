@@ -138,8 +138,9 @@ public class PlayerController : NetworkBehaviour {
             if (kb.leftCtrlKey.wasReleasedThisFrame) OnSlideReleased();
         }
 
-        _yaw += _lookInput.x * mouseSensitivity;
-        _pitch -= _lookInput.y * mouseSensitivity;
+        float sensitivity = mouseSensitivity * GameSettings.MouseSensitivity;
+        _yaw += _lookInput.x * sensitivity;
+        _pitch -= _lookInput.y * sensitivity;
         _pitch = Mathf.Clamp(_pitch, -maxLookAngle, maxLookAngle);
 
         orientation.rotation = Quaternion.Euler(0f, _yaw, 0f);

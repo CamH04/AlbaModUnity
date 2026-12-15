@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 public class HomeBasePauseMenu : MonoBehaviour {
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private PlayerMovement playerMovement;
+    [SerializeField] private SettingsMenu settingsMenu;
 
     private void Start() {
         pausePanel.SetActive(false);
@@ -22,9 +23,12 @@ public class HomeBasePauseMenu : MonoBehaviour {
     }
 
     private void TogglePauseMenu() {
-        bool paused = !pausePanel.activeSelf;
+        bool isOpen = pausePanel.activeSelf || (settingsMenu != null && settingsMenu.IsOpen);
+        bool paused = !isOpen;
 
         pausePanel.SetActive(paused);
+        if (!paused && settingsMenu != null)
+            settingsMenu.Close();
         Time.timeScale = paused ? 0f : 1f;
 
         playerMovement.SetInputEnabled(!paused);
@@ -43,12 +47,19 @@ public class HomeBasePauseMenu : MonoBehaviour {
         Debug.Log("RESUME BUTTON CLICKED");
 
         pausePanel.SetActive(false);
+        if (settingsMenu != null)
+            settingsMenu.Close();
         Time.timeScale = 1f;
 
         playerMovement.SetInputEnabled(true);
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+    }
+
+    public void OpenSettings() {
+        if (settingsMenu != null)
+            settingsMenu.Open();
     }
 
     public void LeaveGame() {

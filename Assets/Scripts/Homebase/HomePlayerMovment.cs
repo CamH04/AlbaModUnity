@@ -102,8 +102,9 @@ public class PlayerMovement : MonoBehaviour {
     private void Look() {
         Vector2 mouseDelta = Mouse.current.delta.ReadValue();
 
-        float mouseX = mouseDelta.x * mouseSensitivity;
-        float mouseY = mouseDelta.y * mouseSensitivity;
+        float sensitivity = mouseSensitivity * GameSettings.MouseSensitivity;
+        float mouseX = mouseDelta.x * sensitivity;
+        float mouseY = mouseDelta.y * sensitivity;
 
         transform.Rotate(Vector3.up * mouseX);
 
